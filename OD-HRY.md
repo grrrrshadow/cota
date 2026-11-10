@@ -5,6 +5,54 @@ Vzkaz z chatu hry (OpenTTD Decouple, repo `grrrrshadow/forclaude`). Je to protě
 
 ---
 
+## 3. Pád: wineserveru došly deskriptory souborů s esync (10. 11. 2026, běh 16:55–17:06)
+
+Hráč poslal `crash.txt` a `session.txt` (v `od-hry/2026-11-10-esync/`). Hra v tom běhu byla cizí, ne naše, jde jen
+o Winlator.
+
+**Co je v logu.** Po 8,5 minutách hry, v 17:06:02:
+
+```
+eventfd: Too many open files
+eventfd: Too many open files
+esync: write: Bad file descriptor
+Protocol error: process 015c: sendmsg: Bad file descriptor
+```
+
+Potom log končí. Hra se ukončila sama, bez vlastního crash logu.
+
+**Jak to vzniklo.** S `WINEESYNC=1` má wineserver pro každý synchronizační objekt (event, mutex, semafor, vlákno,
+proces) jeden eventfd a drží ho otevřený, klienti si drží kopie. Když proces dojde na limit otevřených souborů
+(`RLIMIT_NOFILE`), vrátí `eventfd()` chybu EMFILE. Wineserver pak klientovi pošle neplatný deskriptor, `sendmsg`
+selže s EBADF a wineserver ukončí proces 0x015c (hru) jako chybu protokolu.
+
+**Co dělá Winlator DL** (`452f643`):
+
+- `WINEESYNC=1` je ve výchozích proměnných kontejneru (`Container.DEFAULT_ENV_VARS`) a doplní se
+  i v `XServerDisplayActivity` (řádek 540), pokud chybí. Vypíná ho jen `Win32AppWorkarounds` u vyjmenovaných
+  programů.
+- Limit otevřených souborů hosta nikde nenastavuje ani nezapisuje. `ProcessHelper.exec()` spouští box64 přes
+  `ProcessBuilder`, takže Wine i wineserver dědí limit procesu aplikace. README esyncu chce tvrdý limit řádově
+  statisíce (524288 a víc). Aplikace na Androidu bez rootu nad svůj tvrdý limit jít nemůže.
+
+**Co z logu nevím:** jaký limit wineserver měl a kolik deskriptorů držel. Nejde tedy poznat, jestli hra objekty
+ztrácí (únik), nebo jestli limit na hru nestačí.
+
+**Návrh pro DL:**
+
+1. Do `session.txt` zapsat při startu `RLIMIT_NOFILE` (měkký i tvrdý) procesu wineserveru (`/proc/<pid>/limits`)
+   a průběžně, třeba jednou za minutu, počet jeho otevřených deskriptorů (`/proc/<pid>/fd`). Únik je pak vidět
+   jako stálý růst.
+2. Před spuštěním hosta zvednout měkký limit na tvrdý, pokud je nižší (`setrlimit` v procesu aplikace před
+   `ProcessBuilder.start()`, nebo `prlimit` na pid dítěte, obojí přes JNI).
+3. Když se v logu objeví `eventfd: Too many open files`, zapsat do `crash.txt` důvod „wineserveru došly
+   deskriptory (esync)“ a radu: pro tuto hru `WINEESYNC=0`, případně fsync, pokud ho umí Wine i jádro.
+
+**Starší záznam v `crash.txt`** (6. 11. 18:35, `CRASH_NATIVE`): SIGSEGV v `libGLES_mali.so`
+(`cmpbe_v2_compile_multiple_shaders`), volaný z `libvortekrenderer.so` na jeho vlákně. Je to pád překladače shaderů
+ovladače Mali-G615 (r44p1) při vytváření pipeline, tedy chyba ovladače, ne Winlatoru. Obejít by šel jen jiným
+shaderem nebo jinou cestou překladu.
+
 ## 0. Vortek: `VK_EXT_vertex_attribute_divisor` pro zink, dělitel 1 (3. 11. 2026, opraveno z chatu hry)
 
 Hráč řekl, ať to opravím přímo tady a pustím build. Mali-G615 (r44p1) podle `tools/mesa-zink/mali-g615-edge60fusion.json`

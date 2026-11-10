@@ -1,0 +1,245 @@
+=== 2026-11-06 14:01:39  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 1070, cached (400)
+Description: [REMOVE TASK] remove task
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-06 14:48:16  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 7323, cached (400), RSS 1290 MB
+Description: [REMOVE TASK] remove task
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-06 16:43:59  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 14201, cached (400), RSS 1668 MB
+Description: [REMOVE TASK] remove task
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-06 18:35:15  process ended: CRASH_NATIVE ===
+Process: org.winlator, pid 28586, foreground (100)
+Description: crash
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+Trace: tombstone, 489827 bytes
+Build fingerprint: 'motorola/scout_g_sysesn/scout:16/W1VCS36H.14-20-19-9/6e076a-c9e5e6:user/release-keys'
+ABI: 'arm64'
+Timestamp: 2026-11-06 18:35:14.612362510+0000
+Process uptime: 595s
+Cmdline: org.winlator
+pid: 28586, tid: 28832, name: Thread-6  >>> org.winlator <<<
+uid: 10424
+signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x000000ac52ceb300
+backtrace:
+      #00 pc 00000000020f2594  /vendor/lib64/egl/mt6878/libGLES_mali.so
+      #01 pc 00000000020ee624  /vendor/lib64/egl/mt6878/libGLES_mali.so
+      #02 pc 00000000020ecdd4  /vendor/lib64/egl/mt6878/libGLES_mali.so
+      #03 pc 0000000002079d9c  /vendor/lib64/egl/mt6878/libGLES_mali.so
+      #04 pc 000000000207912c  /vendor/lib64/egl/mt6878/libGLES_mali.so
+      #05 pc 000000000207507c  /vendor/lib64/egl/mt6878/libGLES_mali.so
+      #06 pc 0000000001a78e4c  /vendor/lib64/egl/mt6878/libGLES_mali.so
+      #07 pc 0000000001a7e778  /vendor/lib64/egl/mt6878/libGLES_mali.so
+      #08 pc 0000000001aa5fa0  /vendor/lib64/egl/mt6878/libGLES_mali.so
+      #09 pc 0000000001aa5d4c  /vendor/lib64/egl/mt6878/libGLES_mali.so (cmpbe_v2_compile_multiple_shaders+10508)
+      #10 pc 00000000018e0730  /vendor/lib64/egl/mt6878/libGLES_mali.so
+      #11 pc 00000000008bf210  /vendor/lib64/egl/mt6878/libGLES_mali.so
+      #12 pc 00000000008bcf44  /vendor/lib64/egl/mt6878/libGLES_mali.so
+      #13 pc 0000000000064634  /data/app/~~rjbmLA24RLVcLw6kfbIq-Q==/org.winlator-PV3ili-y9_TWnm13v6yMHw==/lib/arm64/libvortekrenderer.so (BuildId: 19351e04ac5c4885f82ede9695f5282a87798a96)
+      #14 pc 000000000005d258  /data/app/~~rjbmLA24RLVcLw6kfbIq-Q==/org.winlator-PV3ili-y9_TWnm13v6yMHw==/lib/arm64/libvortekrenderer.so (BuildId: 19351e04ac5c4885f82ede9695f5282a87798a96)
+      #15 pc 0000000000083c5c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+236)
+      #16 pc 0000000000076160  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+64)
+other threads (78):
+  28659 'Thread-3': libc.so (__epoll_pwait+8)
+  28630 'binder:28586_1': libc.so (syscall+28)
+  28830 'Thread-6': libc.so (syscall+28)
+  28618 'HWC release': libc.so (syscall+28)
+  28749 'Thread-6': libc.so (syscall+28)
+  28601 'Profile Saver': libc.so (syscall+28)
+  28670 'pool-10-thread-': libc.so (recvfrom+4)
+  28752 'Thread-8': libc.so (nanosleep+4)
+  28589 'ADB-JDWP Connec': libc.so (syscall+28)
+  28592 'ReferenceQueueD': libc.so (syscall+28)
+  28661 'Thread-5': libc.so (__epoll_pwait+8)
+  28861 'AudioPortEventH': libc.so (__epoll_pwait+8)
+  28751 'Thread-6': libc.so (syscall+28)
+  28620 'GPU completion': libc.so (__ppoll+4)
+  28603 'RenderThread': libc.so (__epoll_pwait+8)
+  28754 'binder:28586_5': libc.so (__ioctl+8)
+  28591 'HeapTaskDaemon': libc.so (syscall+28)
+  28929 'pool-11-thread-': libc.so (syscall+28)
+  28594 'FinalizerWatchd': libc.so (syscall+28)
+  28605 'mali-event-hand': libc.so (__ppoll+4)
+  28931 'pool-11-thread-': libc.so (syscall+28)
+  28613 'TracingMuxer': libc.so (__ppoll+4)
+  28744 'Thread-6': libc.so (syscall+28)
+  28596 'binder:28586_2': libc.so (__ioctl+8)
+  28665 'pool-6-thread-1': libc.so (read+4)
+  28833 'Thread-6': libc.so (syscall+28)
+  28925 'mixer0': libc.so (syscall+28)
+  28607 'mali-cpu-comman': libc.so (syscall+28)
+  28775 'AsyncTask #2': libc.so (syscall+28)
+  28827 'Thread-6': libc.so (syscall+28)
+  28933 'pool-11-thread-': libc.so (syscall+28)
+  28615 'hwuiTask1': libc.so (syscall+28)
+  28746 'Thread-6': libc.so (syscall+28)
+  28598 'binder:28586_4': libc.so (__ioctl+8)
+  28667 'pool-8-thread-1': libc.so (syscall+28)
+  28586 'org.winlator': libc.so (__epoll_pwait+8)
+  28858 'Thread-15': libc.so (__ppoll+4)
+  28927 'mixer2': libc.so (syscall+28)
+  28829 'Thread-6': libc.so (syscall+28)
+  28935 'pool-11-thread-': libc.so (syscall+28)
+  28617 'SurfaceSyncGrou': libc.so (__epoll_pwait+8)
+  28748 'Thread-6': libc.so (syscall+28)
+  28669 'pool-9-thread-1': libc.so (syscall+28)
+  28837 'mali-mem-purge': libc.so (syscall+28)
+  28588 'perfetto_hprof_': libc.so (read+4)
+  28608 'ged-swd': libc.so (__ppoll+4)
+  28660 'Thread-4': libc.so (__epoll_pwait+8)
+  28831 'Thread-6': libc.so (syscall+28)
+  28750 'Thread-6': libc.so (syscall+28)
+  28590 'Jit thread pool': libc.so (syscall+28)
+  28928 'AudioTrack': libc.so (syscall+28)
+  28672 'InteractionJank': libc.so (__epoll_pwait+8)
+  28593 'FinalizerDaemon': libc.so (syscall+28)
+  28662 'Thread-6': libc.so (__epoll_pwait+8)
+  28862 'AudioTrack': libc.so (syscall+28)
+  28781 'binder:28586_6': libc.so (__ioctl+8)
+  28930 'pool-11-thread-': libc.so (syscall+28)
+  28612 'queued-work-loo': libc.so (__epoll_pwait+8)
+  28595 'binder:28586_1': libc.so (__ioctl+8)
+  28664 'process reaper': libc.so (wait4+4)
+  28924 'pool-11-thread-': libc.so (__ppoll+4)
+  28606 'mali-mem-purge': libc.so (syscall+28)
+  28643 'GLThread 65': libc.so (syscall+28)
+  28826 'Thread-6': libc.so (syscall+28)
+  28932 'pool-11-thread-': libc.so (syscall+28)
+  28614 'hwuiTask0': libc.so (syscall+28)
+  28745 'Thread-6': libc.so (syscall+28)
+  28597 'binder:28586_3': libc.so (__ioctl+8)
+  28834 'Thread-9': libc.so (sched_yield+8)
+  28666 'pool-7-thread-1': libc.so (read+4)
+  28926 'mixer1': libc.so (syscall+28)
+  28645 'InsetsAnimation': libc.so (__epoll_pwait+8)
+  28845 'mali-compiler': libc.so (syscall+28)
+  28828 'Thread-6': libc.so (syscall+28)
+  28934 'pool-11-thread-': libc.so (syscall+28)
+  28747 'Thread-6': libc.so (syscall+28)
+  28836 'mali-event-hand': libc.so (__ppoll+4)
+  28587 'Signal Catcher': libc.so (__rt_sigtimedwait+8)
+memory mappings: 5149 (not shown)
+
+=== 2026-11-06 18:35:30  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 31008, cached (400), RSS 261 MB
+Description: [REMOVE TASK] remove task
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-06 20:09:50  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 10232, cached (400), RSS 1091 MB
+Description: [REMOVE TASK] remove task
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-06 21:40:30  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 17158, cached (400), RSS 1181 MB
+Description: [REMOVE TASK] remove task
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-06 22:37:45  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 27653, cached (400), RSS 1560 MB
+Description: [REMOVE TASK] remove task
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-07 21:52:20  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 22851, cached (400), RSS 1257 MB
+Description: [REMOVE TASK] remove task
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-07 23:34:08  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 29956, cached (400), RSS 1279 MB
+Description: [REMOVE TASK] remove task
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-08 00:41:52  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 7193, cached (400), RSS 1435 MB
+Description: [REMOVE TASK] remove task
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-08 01:58:08  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 9639, cached (400), RSS 1200 MB
+Description: [REMOVE TASK] remove task
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-08 13:27:49  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 10069, cached (400), RSS 1121 MB
+Description: [REMOVE TASK] remove task
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-08 15:47:56  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 23227, cached (400), RSS 1298 MB
+Description: [REMOVE TASK] remove task
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-09 04:08:23  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 10368, cached (400)
+Description: [REMOVE TASK] remove task
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-09 04:12:19  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 10481, cached (400), RSS 1300 MB
+Description: [REMOVE TASK] remove task
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-09 04:40:44  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 13507, cached (400), RSS 1915 MB
+Description: [REMOVE TASK] remove task
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-09 12:57:07  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 29893, cached (400), RSS 2279 MB
+Description: [REMOVE TASK] remove task
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-09 19:21:25  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 29165, cached (400), RSS 1919 MB
+Description: [REMOVE TASK] remove task
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-09 21:35:36  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 8456, cached (400), RSS 1316 MB
+Description: [REMOVE TASK] remove task
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-10 10:05:17  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 19472, cached (400)
+Description: [REMOVE TASK] remove task
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-10 11:23:40  process ended: LOW_MEMORY ===
+Process: org.winlator, pid 19524, foreground (100), RSS 303 MB
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-10 11:23:52  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 25385, cached (400)
+Description: [REMOVE TASK] remove task
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+
+=== 2026-11-10 12:44:12  process ended: USER_REQUESTED ===
+Process: org.winlator, pid 29698, cached (400), RSS 1036 MB
+Description: [REMOVE TASK] remove task
+State: session OpenGL=zink Vulkan=vortek (build 34)
+Reported by: Winlator DL 11.2-dl (build 34), Android 16 (API 36), motorola motorola edge 60 fusion
+

@@ -1,0 +1,48 @@
+[16:55:34.271] [DL] ===== Winlator DL 11.2-dl (build 34) =====
+[16:55:34.272] [DL] Android 16 (API 36), motorola motorola edge 60 fusion, SoC MT6878
+[16:55:34.272] [DL] GPU: Mali-G615 MC2 | OpenGL ES 3.2 v1.r44p1-01eac0.148b774f93332d7e562320793fb6c4c9
+[16:55:34.272] [DL] CPU: 8 cores, big cores 4,5,6,7, CPU list 0,1,2,3,4,5,6,7, WoW64 CPU list 0,1,2,3,4,5,6,7, launch affinity 0xff
+[16:55:34.273] [DL] Container: Container-1
+[16:55:34.273] [DL] Wine: Wine 10.10 (Custom), screen 1280x720
+[16:55:34.273] [DL] Graphics: Vulkan=vortek {adrenotoolsDriver=System,vkMaxVersion=1.2,maxDeviceMemory=0,imageCacheSize=256,resourceMemoryType=0,exposedDeviceExtensions=all}, OpenGL=zink {version=22.2.5,glVersionOverride=4.4}
+[16:55:34.273] [DL] DX wrapper: dxvk {} DX12 {}
+[16:55:34.274] [DL] Box64: 0.4.4-dl, preset PERFORMANCE, DynaCache 1, limit 512 MiB
+[16:55:34.274] [DL] Env: DXVK_STATE_CACHE_PATH=Z:\home\xuser\.cache DXVK_LOG_LEVEL=none DXVK_CONFIG_FILE=Z:\home\xuser\.config\dxvk.conf VKD3D_DEBUG=none VKD3D_CONFIG=skip_application_workarounds,no_upload_hvv,nodxr,no_staggered_submit VKD3D_FEATURE_LEVEL=12_1 VKD3D_SHADER_CACHE_PATH=Z:\home\xuser\.cache vblank_mode=0 GALLIUM_DRIVER=zink ZINK_CONTEXT_THREADED=1 MESA_GL_VERSION_OVERRIDE=4.4 MESA_DEBUG=1 WINEDEBUG=-all,err+all ZINK_DESCRIPTORS=lazy ZINK_DEBUG=compact MESA_SHADER_CACHE_DISABLE=false MESA_SHADER_CACHE_MAX_SIZE=512MB mesa_glthread=true WINEESYNC=1 TU_DEBUG=noconform
+[16:55:34.274] [DL] previous run ended: USER_REQUESTED '[REMOVE TASK] remove task', at 2026-11-10 12:44:12, cached (400), RSS 1036 MB, state 'session OpenGL=zink Vulkan=vortek (build 34)'; details in crash.txt
+[16:55:34.480] esync: up and running.
+[16:55:35.629] 006c:err:nsi:poll_events bind failed, errno 13.
+[16:55:37.845] 00bc:err:ole:start_rpcss Failed to start RpcSs service
+[16:55:53.088] [[31mBOX64[0m] Error initializing native libEGL.so.1 (last dlerror is libEGL.so.1: cannot open shared object file: No such file or directory)
+[16:55:53.088] 00e8:err:wgl:egl_init Failed to load libEGL.so.1: Cannot dlopen("libEGL.so.1"/0x3f02119c68, 102)
+[16:55:53.089] 
+[16:55:53.187] Mesa warning: Window 25165841 has no colormap!
+[16:55:53.188] 
+[16:55:53.203] Mesa warning: Window 25165845 has no colormap!
+[16:55:53.203] 
+[16:55:53.347] Mesa warning: Window 25165900 has no colormap!
+[16:55:53.348] 
+[16:55:53.465] ZINK: warning, this is cpu-based conditional rendering, say bye-bye to fps
+[16:55:53.466] MESA: warning: WARNING: Incorrect rendering will happen because the Vulkan device doesn't support the 'VK_EXT_depth_clip_enable' feature
+[16:55:58.595] ALSA lib ../../../alsa-lib-1.2.13/src/seq/seq.c:1011:(snd_seq_open_noupdate) Unknown SEQ default
+[16:55:58.885] 010c:err:dmsynth:synth_sink_render_thread WaitForMultipleObjects returned 0
+[16:56:50.332] Mesa warning: Window 25166100 has no colormap!
+[16:56:50.340] 
+[16:57:23.357] [[31mBOX64[0m] Error initializing native libEGL.so.1 (last dlerror is libEGL.so.1: cannot open shared object file: No such file or directory)
+[16:57:23.361] 0160:err:wgl:egl_init Failed to load libEGL.so.1: Cannot dlopen("libEGL.so.1"/0x3f02119c68, 102)
+[16:57:23.361] 
+[16:57:23.465] Mesa warning: Window 25165841 has no colormap!
+[16:57:23.465] 
+[16:57:23.483] Mesa warning: Window 25165845 has no colormap!
+[16:57:23.484] 
+[16:57:23.601] 0160:err:ole:ensure_mta Failed, hr 0x800401f0.
+[16:57:23.705] Mesa warning: Window 25165900 has no colormap!
+[16:57:23.707] 
+[16:57:23.799] ZINK: warning, this is cpu-based conditional rendering, say bye-bye to fps
+[16:57:23.803] MESA: warning: WARNING: Incorrect rendering will happen because the Vulkan device doesn't support the 'VK_EXT_depth_clip_enable' feature
+[16:57:26.933] ALSA lib ../../../alsa-lib-1.2.13/src/seq/seq.c:1011:(snd_seq_open_noupdate) Unknown SEQ default
+[16:57:27.111] 0184:err:dmsynth:synth_sink_render_thread WaitForMultipleObjects returned 0
+[16:57:27.112] 0184:err:dmsynth:synth_sink_write_data Underrun detected, sink 000000008118A110, play pos 0, write pos 0x768, current pos 0x6e4!
+[17:06:02.736] eventfd: Too many open files
+[17:06:02.736] eventfd: Too many open files
+[17:06:02.736] esync: write: Bad file descriptor
+[17:06:02.741] Protocol error: process 015c: sendmsg: Bad file descriptor
