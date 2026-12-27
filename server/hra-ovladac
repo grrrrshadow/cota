@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+# Ovladač serveru hry pro Clauda (instaluje server/ovladac-instaluj.sh).
+# Poslouchá jen na 127.0.0.1:8770; ven ho pouští Caddy přes HTTPS (port 443).
+# Každý požadavek musí nést hlavičku "Authorization: Bearer <heslo>"; heslo je
+# v /etc/hra-ovladac/heslo (jen pro uživatele ottd). Běží jako ottd, ne root.
+#
+#   GET  /stav                  stav serveru, build, tary v decouple (velikost, sha256)
+#   GET  /log?n=80              konec deníku serveru a hlídače
+#   GET  /desynclog?kb=256      konec záznamu příkazů pro desync (debug_level desync=1)
+#   GET  /ulozeni               uložené hry serveru (save/ a save/autosave/): jméno, velikost, čas
+#   GET  /ulozeni/<cesta>.sav   stáhne uloženou hru (jen .sav v save/, nic tajného v ní není)
+#   GET  /padlo                 crash logy serveru (save/crash*.json.log, *.log): jméno, velikost, čas
+#   GET  /padlo/<jmeno>         stáhne crash log, hesla a tajné hodnoty v něm skryté
+#   PUT  /ulozeni/<jmeno>.sav   nahraje uloženou hru hráče do save/ (stejné jméno odloží); pak 'load <jmeno>' v /hra/console
+#   PUT  /decouple/<jmeno>.tar  nahraje tar do baseset/decouple (staré stejné jméno odloží)
+#   POST /odloz/<jmeno>.tar     přesune tar z decouple do /srv/ottd/odlozene (nic se nemaže)
+#   POST /restart               restartuje server hry (načte nové tary)
+#   *    /hra/<cesta>           předá API hry (agent_api, 127.0.0.1:3990), např. POST /hra/console
+import hashlib, hmac, http.client, json, os, re, shutil, subprocess, time, urllib.parse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+D = '/srv/ottd'
+DECOUPLE = D + '/data/baseset/decouple'
+ODLOZENE = D + '/odlozene'
+HRA_API = ('127.0.0.1', 3990)
+MAX_TAR = 600 * 1024 * 1024
+MAX_SAV = 300 * 1024 * 1024
+JMENO = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.tar$')
+SAVE = D + '/data/save'
+PADLO = re.compile(r'^crash[0-9]{14}(\.json)?\.log$')
+TAJNE = re.compile(r'(?i)("?[a-z_.]*(password|secret|token|key)[a-z_.]*"?\s*[:=]\s*)("[^"]*"|\S+)')
+ULOZENI = re.compile(r'^(autosave/)?[A-Za-z0-9][A-Za-z0-9 ._-]{0,100}\.sav$')
+
+with open('/etc/hra-ovladac/heslo', encoding='ascii') as f:
+    HESLO = f.read().strip().encode()
+assert len(HESLO) >= 32, 'heslo je moc krátké'
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for kus in iter(lambda: f.read(1 << 20), b''):
+            h.update(kus)
+    return h.hexdigest()
+
+
+def spust(*args, timeout=60):
+    r = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+    return (r.stdout + r.stderr).strip()
+
+
+class Ovladac(BaseHTTPRequestHandler):
+    server_version = 'hra-ovladac'
+
+    def log_message(self, fmt, *args):
+        print('%s %s' % (self.address_string(), fmt % args), flush=True)
+
+    def odpoved(self, kod, data):
+        telo = json.dumps(data, ensure_ascii=False, indent=1).encode() if not isinstance(data, bytes) else data
+        self.send_response(kod)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Content-Length', str(len(telo)))
+        self.end_headers()
+        self.wfile.write(telo)
+
+    def overeno(self):
+        h = self.headers.get('Authorization', '')
+        ok = h.startswith('Bearer ') and hmac.compare_digest(h[7:].strip().encode(), HESLO)
+        if not ok:
+            time.sleep(1)
+            self.odpoved(401, {'chyba': 'spatne heslo'})
+        return ok
+
+    def telo(self, nejvic):
+        delka = int(self.headers.get('Content-Length', '0'))
+        if delka < 0 or delka > nejvic:
+            raise ValueError('telo je moc velke')
+        return delka
+
+    def obsluz(self):
+        if not self.overeno():
+            return
+        cesta, _, dotaz = self.path.partition('?')
+        m = self.command
+        try:
+            if cesta.startswith('/hra/'):
+                return self.hra(cesta[4:] + ('?' + dotaz if dotaz else ''))
+            if m == 'GET' and cesta == '/stav':
+                tary = []
+                if os.path.isdir(DECOUPLE):
+                    for n in sorted(os.listdir(DECOUPLE)):
+                        p = os.path.join(DECOUPLE, n)
+                        if n.endswith('.tar') and os.path.isfile(p):
+                            tary.append({'jmeno': n, 'velikost': os.path.getsize(p), 'sha256': sha256(p)})
+                stav = ''
+                if os.path.exists(D + '/hlidac.stav'):
+                    stav = open(D + '/hlidac.stav', encoding='utf-8', errors='replace').read().strip()
+                return self.odpoved(200, {
+                    'server': spust('systemctl', 'is-active', 'ottd'),
+                    'hlidac_stav': stav,
+                    'tary': tary,
+                    'disk': spust('df', '-h', D),
+                })
+            if m == 'GET' and cesta == '/log':
+                n = re.search(r'(?:^|&)n=(\d{1,4})', dotaz)
+                return self.odpoved(200, {'log': spust('journalctl', '-u', 'ottd', '-u', 'hra-hlidac', '-n', n.group(1) if n else '80', '--no-pager')})
+            if m == 'GET' and cesta == '/desynclog':
+                # Zaznam prikazu pro hledani desyncu (debug_level desync=1): posledni kus.
+                p = D + '/data/save/autosave/commands-out.log'
+                if not os.path.exists(p):
+                    return self.odpoved(404, {'chyba': 'zaznam neni (debug_level desync=1)'})
+                n = re.search(r'(?:^|&)kb=(\d{1,5})', dotaz)
+                kolik = int(n.group(1) if n else '256') * 1024
+                with open(p, 'rb') as f:
+                    f.seek(max(0, os.path.getsize(p) - kolik))
+                    data = f.read()
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/plain; charset=utf-8')
+                self.send_header('Content-Length', str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            if m == 'GET' and cesta == '/padlo':
+                # Crash logy serveru, nejnovejsi prvni: proc server spadl (napr. pri load z admin okna).
+                logy = []
+                if os.path.isdir(SAVE):
+                    for n in os.listdir(SAVE):
+                        p = os.path.join(SAVE, n)
+                        if PADLO.match(n) and os.path.isfile(p):
+                            st = os.stat(p)
+                            logy.append({'jmeno': n, 'velikost': st.st_size, 'cas': time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(st.st_mtime))})
+                logy.sort(key=lambda h: h['cas'], reverse=True)
+                return self.odpoved(200, {'padlo': logy})
+            if m == 'GET' and cesta.startswith('/padlo/'):
+                jmeno = urllib.parse.unquote(cesta[len('/padlo/'):])
+                p = os.path.join(SAVE, jmeno)
+                if not PADLO.match(jmeno) or not os.path.isfile(p):
+                    return self.odpoved(404, {'chyba': 'takovy crash log neni'})
+                with open(p, 'r', encoding='utf-8', errors='replace') as f:
+                    text = TAJNE.sub(lambda m: m.group(1) + '"<skryto>"', f.read())
+                data = text.encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/plain; charset=utf-8')
+                self.send_header('Content-Length', str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            if m == 'GET' and cesta == '/ulozeni':
+                # Ulozene hry serveru, nejnovejsi prvni: at se da hra nacist v testovaci sestave (stav kolejí, vlaků).
+                hry = []
+                for pod in ('', 'autosave/'):
+                    adr = os.path.join(SAVE, pod)
+                    if not os.path.isdir(adr):
+                        continue
+                    for n in os.listdir(adr):
+                        p = os.path.join(adr, n)
+                        if ULOZENI.match(pod + n) and os.path.isfile(p):
+                            st = os.stat(p)
+                            hry.append({'jmeno': pod + n, 'velikost': st.st_size, 'cas': time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(st.st_mtime))})
+                hry.sort(key=lambda h: h['cas'], reverse=True)
+                return self.odpoved(200, {'ulozeni': hry})
+            if m == 'GET' and cesta.startswith('/ulozeni/'):
+                jmeno = urllib.parse.unquote(cesta[len('/ulozeni/'):])
+                p = os.path.join(SAVE, jmeno)
+                if not ULOZENI.match(jmeno) or '..' in jmeno or not os.path.isfile(p):
+                    return self.odpoved(404, {'chyba': 'takova ulozena hra neni'})
+                with open(p, 'rb') as f:
+                    data = f.read()
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/octet-stream')
+                self.send_header('Content-Length', str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            if m == 'PUT' and cesta.startswith('/ulozeni/'):
+                # Ulozena hra od hrace (scena na pokusy): jen do save/, ne do autosave/; musi to byt save OpenTTD.
+                jmeno = urllib.parse.unquote(cesta[len('/ulozeni/'):])
+                if not ULOZENI.match(jmeno) or jmeno.startswith('autosave/') or '..' in jmeno:
+                    return self.odpoved(400, {'chyba': 'jmeno ulozene hry (pismena, cisla, mezera . _ -, konci .sav)'})
+                delka = self.telo(MAX_SAV)
+                os.makedirs(SAVE, exist_ok=True)
+                docasny = os.path.join(SAVE, '.' + jmeno + '.nahravam')
+                h = hashlib.sha256()
+                with open(docasny, 'wb') as f:
+                    zbyva = delka
+                    while zbyva > 0:
+                        kus = self.rfile.read(min(zbyva, 1 << 20))
+                        if not kus:
+                            raise ValueError('nahravani preruseno')
+                        f.write(kus)
+                        h.update(kus)
+                        zbyva -= len(kus)
+                with open(docasny, 'rb') as f:
+                    hlavicka = f.read(4)
+                if not hlavicka.startswith(b'OTT'):
+                    os.remove(docasny)
+                    return self.odpoved(400, {'chyba': 'to neni ulozena hra OpenTTD'})
+                cil = os.path.join(SAVE, jmeno)
+                if os.path.exists(cil):
+                    self.odloz(cil)
+                os.replace(docasny, cil)
+                return self.odpoved(200, {'nahrano': jmeno, 'velikost': delka, 'sha256': h.hexdigest()})
+            if m == 'PUT' and cesta.startswith('/decouple/'):
+                jmeno = cesta[len('/decouple/'):]
+                if not JMENO.match(jmeno):
+                    return self.odpoved(400, {'chyba': 'jmeno tar souboru'})
+                delka = self.telo(MAX_TAR)
+                os.makedirs(DECOUPLE, exist_ok=True)
+                docasny = os.path.join(DECOUPLE, '.' + jmeno + '.nahravam')
+                h = hashlib.sha256()
+                with open(docasny, 'wb') as f:
+                    zbyva = delka
+                    while zbyva > 0:
+                        kus = self.rfile.read(min(zbyva, 1 << 20))
+                        if not kus:
+                            raise ValueError('nahravani preruseno')
+                        f.write(kus)
+                        h.update(kus)
+                        zbyva -= len(kus)
+                chce = self.headers.get('X-Sha256', '').lower()
+                if chce and chce != h.hexdigest():
+                    os.remove(docasny)
+                    return self.odpoved(400, {'chyba': 'sha256 nesedi', 'prislo': h.hexdigest()})
+                cil = os.path.join(DECOUPLE, jmeno)
+                if os.path.exists(cil):
+                    self.odloz(cil)
+                os.replace(docasny, cil)
+                return self.odpoved(200, {'nahrano': jmeno, 'velikost': delka, 'sha256': h.hexdigest()})
+            if m == 'POST' and cesta.startswith('/odloz/'):
+                jmeno = cesta[len('/odloz/'):]
+                cil = os.path.join(DECOUPLE, jmeno)
+                if not JMENO.match(jmeno) or not os.path.isfile(cil):
+                    return self.odpoved(404, {'chyba': 'takovy tar v decouple neni'})
+                return self.odpoved(200, {'odlozeno': self.odloz(cil)})
+            if m == 'POST' and cesta == '/restart':
+                return self.odpoved(200, {'restart': spust('sudo', '-n', '/usr/bin/systemctl', 'restart', 'ottd') or 'ok'})
+            return self.odpoved(404, {'chyba': 'neznamy prikaz', 'prikazy': ['GET /stav', 'GET /log?n=', 'GET /desynclog?kb=', 'GET /ulozeni', 'GET /ulozeni/<jmeno>.sav', 'GET /padlo', 'GET /padlo/<jmeno>', 'PUT /ulozeni/<jmeno>.sav', 'PUT /decouple/<jmeno>.tar', 'POST /odloz/<jmeno>.tar', 'POST /restart', '* /hra/<cesta>']})
+        except Exception as e:
+            return self.odpoved(500, {'chyba': str(e)})
+
+    def odloz(self, cesta):
+        os.makedirs(ODLOZENE, exist_ok=True)
+        cil = os.path.join(ODLOZENE, time.strftime('%Y%m%d-%H%M%S-') + os.path.basename(cesta))
+        shutil.move(cesta, cil)
+        return cil
+
+    def hra(self, cesta):
+        delka = self.telo(4 * 1024 * 1024)
+        telo = self.rfile.read(delka) if delka else None
+        spojeni = http.client.HTTPConnection(*HRA_API, timeout=120)
+        try:
+            spojeni.request(self.command, cesta, body=telo, headers={'Host': '127.0.0.1', 'Content-Type': self.headers.get('Content-Type', 'text/plain')})
+            r = spojeni.getresponse()
+            data = r.read()
+        except OSError as e:
+            return self.odpoved(502, {'chyba': 'API hry neodpovida (server hry bezi?): %s' % e})
+        finally:
+            spojeni.close()
+        self.send_response(r.status)
+        self.send_header('Content-Type', r.getheader('Content-Type', 'application/json'))
+        self.send_header('Content-Length', str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    do_GET = do_POST = do_PUT = obsluz
+
+
+if __name__ == '__main__':
+    ThreadingHTTPServer(('127.0.0.1', 8770), Ovladac).serve_forever()
